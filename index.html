@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تقسيمة مقاعد الباصين (102 مقعد)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    .seat-btn {
+      border-radius: 0.75rem;
+      border-width: 1.5px;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .seat-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px -2px rgba(15, 23, 42, 0.08);
+    }
+
+    .seat-available {
+      background-color: #ffffff;
+      border-color: #cbd5e1;
+      color: #1e293b;
+    }
+
+    .seat-available:hover {
+      border-color: #3b82f6;
+      background-color: #eff6ff;
+    }
+
+    .seat-rotating-available {
+      background-color: #fffbeb;
+      border-color: #f59e0b;
+      color: #78350f;
+    }
+
+    .seat-rotating-available:hover {
+      background-color: #fef3c7;
+      border-color: #d97706;
+    }
+
+    .seat-reserved {
+      background-color: #2563eb;
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }
+
+    .seat-vip {
+      background-color: #f59e0b;
+      border-color: #d97706;
+      color: #ffffff;
+    }
+
+    .seat-selected {
+      outline: 3px solid #0f172a;
+      outline-offset: 1px;
+    }
+
+    .seat-dimmed {
+      opacity: 0.25;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+  <!-- الشريط العلوي -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-sky-400 flex items-center justify-center text-white shadow-sm shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h8m-8 4h8m-6 4h4M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-bold text-slate-800 leading-tight">تقسيمة مقاعد الباصين (102 مقعد)</h1>
+            <span id="syncStatusBadge" onclick="openSyncModal()" class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200 transition hover:opacity-80" title="اضغط لإعدادات المزامنة">
+              <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+              <span id="syncStatusText">وضع محلي</span>
+            </span>
+          </div>
+          <p class="text-xs text-slate-500">إدارة وتوزيع مقاعد باص 1 وباص 2 بمزامنة لحظية بين الأجهزة</p>
+        </div>
+      </div>
+
+      <!-- أزرار التحكم السريعة -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openSyncModal()" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold transition flex items-center gap-1.5 border border-indigo-100">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+          </svg>
+          <span>مزامنة (<span id="headerRoomLabel">trip-01</span>)</span>
+        </button>
+
+        <button onclick="openManifestModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition flex items-center gap-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+          <span>كشف الركاب</span>
+        </button>
+
+        <button onclick="exportData()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
+          تصدير JSON
+        </button>
+
+        <label class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+          استيراد
+          <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <div class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- القسم الأيمن: الباصان -->
+    <div class="lg:col-span-8 space-y-4">
+      <!-- شريط التبديل والبحث والتصفية -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3 no-print">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl w-full sm:w-auto">
+            <button id="tab-bus1" type="button" onclick="setViewMode('bus1')" class="view-tab flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition">باص 1</button>
+            <button id="tab-bus2" type="button" onclick="setViewMode('bus2')" class="view-tab flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition">باص 2</button>
+            <button id="tab-both" type="button" onclick="setViewMode('both')" class="view-tab flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition">الباصين معاً</button>
+          </div>
+
+          <div class="relative flex-1 sm:max-w-xs">
+            <input
+              type="text"
+              oninput="handleSearch(this.value)"
+              placeholder="بحث برقم المقعد أو اسم الراكب..."
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-blue-500"
+            />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="filter-all" type="button" onclick="setFilter('all')" class="filter-chip px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-white transition">الكل</button>
+            <button id="filter-available" type="button" onclick="setFilter('available')" class="filter-chip px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">المتاح فقط</button>
+            <button id="filter-reserved" type="button" onclick="setFilter('reserved')" class="filter-chip px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">المحجوز فقط</button>
+          </div>
+
+          <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-500">
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-white border border-slate-300"></span> متاح</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-50 border border-amber-400"></span> مقعد دوار</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-blue-600"></span> محجوز</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-500"></span> مشرف / VIP</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- حاوية الباصين -->
+      <div id="busesWrapper" class="w-full grid grid-cols-1 md:grid-cols-2 gap-6 items-start justify-items-center">
+        <!-- باص 1 -->
+        <div id="busContainer-bus1" class="w-full max-w-md flex flex-col bg-white rounded-3xl border-2 border-slate-300 shadow-sm overflow-hidden">
+          <div class="bg-slate-800 text-white p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <input
+                type="text"
+                id="busName-bus1"
+                value="باص 1"
+                onchange="updateBusMeta('bus1', 'name', this.value)"
+                class="bg-slate-700/80 border border-slate-600 rounded-xl px-3 py-1 text-sm font-bold text-white focus:outline-none focus:border-sky-400 w-36"
+              />
+              <span id="badgeCount-bus1" class="px-2.5 py-1 rounded-xl bg-slate-700 text-sky-300 text-xs font-extrabold">0 / 51</span>
+            </div>
+            <input
+              type="text"
+              id="busSupervisor-bus1"
+              placeholder="اسم مشرف الباص (اختياري)..."
+              onchange="updateBusMeta('bus1', 'supervisor', this.value)"
+              class="w-full bg-slate-700/50 border border-slate-600/80 rounded-xl px-3 py-1 text-xs text-slate-200 placeholder-slate-400 focus:outline-none focus:border-sky-400"
+            />
+          </div>
+
+          <!-- مقدمة الباص (باب أمامي + شاشة + سائق) -->
+          <div class="bg-slate-100 px-3.5 py-2.5 border-b border-slate-200 grid grid-cols-12 items-center gap-1.5 text-center">
+            <div class="col-span-5 py-1.5 px-2 rounded-lg bg-white border border-slate-200 text-[10px] font-bold text-slate-600">باب أمامي</div>
+            <div class="col-span-2 flex justify-center">
+              <span class="px-1.5 py-0.5 rounded bg-slate-200 border border-slate-300 text-[9px] font-extrabold text-slate-600">TV</span>
+            </div>
+            <div class="col-span-5 py-1.5 px-2 rounded-lg bg-slate-800 text-white text-[10px] font-bold flex items-center justify-center gap-1">
+              <span>السائق</span>
+            </div>
+          </div>
+
+          <!-- مقاعد باص 1 -->
+          <div id="busInterior-bus1" class="p-3.5 space-y-2 bg-slate-50/50"></div>
+        </div>
+
+        <!-- باص 2 -->
+        <div id="busContainer-bus2" class="w-full max-w-md flex flex-col bg-white rounded-3xl border-2 border-slate-300 shadow-sm overflow-hidden">
+          <div class="bg-slate-800 text-white p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <input
+                type="text"
+                id="busName-bus2"
+                value="باص 2"
+                onchange="updateBusMeta('bus2', 'name', this.value)"
+                class="bg-slate-700/80 border border-slate-600 rounded-xl px-3 py-1 text-sm font-bold text-white focus:outline-none focus:border-sky-400 w-36"
+              />
+              <span id="badgeCount-bus2" class="px-2.5 py-1 rounded-xl bg-slate-700 text-sky-300 text-xs font-extrabold">0 / 51</span>
+            </div>
+            <input
+              type="text"
+              id="busSupervisor-bus2"
+              placeholder="اسم مشرف الباص (اختياري)..."
+              onchange="updateBusMeta('bus2', 'supervisor', this.value)"
+              class="w-full bg-slate-700/50 border border-slate-600/80 rounded-xl px-3 py-1 text-xs text-slate-200 placeholder-slate-400 focus:outline-none focus:border-sky-400"
+            />
+          </div>
+
+          <!-- مقدمة الباص (باب أمامي + شاشة + سائق) -->
+          <div class="bg-slate-100 px-3.5 py-2.5 border-b border-slate-200 grid grid-cols-12 items-center gap-1.5 text-center">
+            <div class="col-span-5 py-1.5 px-2 rounded-lg bg-white border border-slate-200 text-[10px] font-bold text-slate-600">باب أمامي</div>
+            <div class="col-span-2 flex justify-center">
+              <span class="px-1.5 py-0.5 rounded bg-slate-200 border border-slate-300 text-[9px] font-extrabold text-slate-600">TV</span>
+            </div>
+            <div class="col-span-5 py-1.5 px-2 rounded-lg bg-slate-800 text-white text-[10px] font-bold flex items-center justify-center gap-1">
+              <span>السائق</span>
+            </div>
+          </div>
+
+          <!-- مقاعد باص 2 -->
+          <div id="busInterior-bus2" class="p-3.5 space-y-2 bg-slate-50/50"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- القسم الأيسر: لوحة التعديل والإحصائيات -->
+    <aside class="lg:col-span-4 space-y-4 lg:sticky lg:top-20 no-print">
+      <!-- بطاقة تعديل المقعد -->
+      <div id="editorCard" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+        <div id="emptyEditorState" class="py-8 text-center space-y-2">
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5" />
+            </svg>
+          </div>
+          <h3 class="text-sm font-bold text-slate-700">اختر مقعداً للتعديل</h3>
+          <p class="text-xs text-slate-500">اضغط على أي مقعد في باص 1 أو باص 2 لتسجيل بيانات الراكب أو تغيير حالته</p>
+        </div>
+
+        <form id="seatForm" onsubmit="saveSeatData(event)" class="hidden space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <span id="formSeatBadge" class="w-9 h-9 rounded-xl bg-blue-600 text-white font-bold flex items-center justify-center text-base shadow-sm">1</span>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span id="formBusBadge" class="text-xs font-extrabold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">باص 1</span>
+                </div>
+                <p id="formSeatTypeLabel" class="text-[11px] text-slate-500 mt-0.5">مقعد قياسي</p>
+              </div>
+            </div>
+            <button type="button" onclick="closeEditor()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold text-slate-700">حالة المقعد</label>
+            <div class="grid grid-cols-3 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="seatStatus" value="available" class="peer sr-only" />
+                <div class="text-center py-2 px-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:bg-slate-800 peer-checked:text-white peer-checked:border-slate-800 transition">متاح</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="seatStatus" value="reserved" class="peer sr-only" />
+                <div class="text-center py-2 px-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">محجوز</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="seatStatus" value="vip" class="peer sr-only" />
+                <div class="text-center py-2 px-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:bg-amber-500 peer-checked:text-white peer-checked:border-amber-500 transition">مشرف / VIP</div>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label for="passengerName" class="block text-xs font-bold text-slate-700 mb-1">اسم الراكب</label>
+            <input type="text" id="passengerName" placeholder="أدخل اسم الراكب..." class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-blue-500" />
+          </div>
+
+          <div>
+            <label for="passengerPhone" class="block text-xs font-bold text-slate-700 mb-1">رقم الهاتف أو ملاحظة</label>
+            <input type="text" id="passengerPhone" placeholder="مثال: 010xxxxxxx" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-blue-500" />
+          </div>
+
+          <div class="flex items-center gap-2 pt-1">
+            <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-xs">حفظ التغييرات</button>
+            <button type="button" onclick="clearCurrentSeat()" class="py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition border border-rose-200">إفراغ</button>
+          </div>
+
+          <!-- نقل الراكب للباص الآخر -->
+          <div id="transferBox" class="hidden pt-3 border-t border-slate-100 space-y-2">
+            <label for="transferTargetSeat" class="block text-xs font-bold text-slate-700">نقل الراكب إلى الباص الآخر</label>
+            <div class="flex gap-2">
+              <select id="transferTargetSeat" class="flex-1 px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:border-blue-500"></select>
+              <button type="button" onclick="transferPassenger()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">نقل</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- بطاقة الإحصائيات -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+        <h3 class="text-sm font-bold text-slate-800">ملخص المقاعد (102 مقعد)</h3>
+
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+            <div class="text-[11px] font-semibold text-slate-500">المتاح</div>
+            <div id="statAvailable" class="text-lg font-extrabold text-slate-800 mt-0.5">102</div>
+          </div>
+          <div class="bg-blue-50 border border-blue-100 rounded-xl p-2.5">
+            <div class="text-[11px] font-semibold text-blue-600">محجوز</div>
+            <div id="statReserved" class="text-lg font-extrabold text-blue-700 mt-0.5">0</div>
+          </div>
+          <div class="bg-amber-50 border border-amber-100 rounded-xl p-2.5">
+            <div class="text-[11px] font-semibold text-amber-600">مشرف / VIP</div>
+            <div id="statVip" class="text-lg font-extrabold text-amber-700 mt-0.5">0</div>
+          </div>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl">
+            <span id="miniLabelBus1" class="font-bold text-slate-700">باص 1</span>
+            <span id="miniStatsBus1" class="font-extrabold text-blue-600">0 / 51</span>
+          </div>
+          <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl">
+            <span id="miniLabelBus2" class="font-bold text-slate-700">باص 2</span>
+            <span id="miniStatsBus2" class="font-extrabold text-blue-600">0 / 51</span>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 flex justify-between items-center">
+          <span id="storageHintText" class="text-[11px] text-slate-400">يتم الحفظ تلقائياً في المتصفح</span>
+          <button onclick="resetAllSeats()" class="text-xs text-rose-600 hover:underline font-semibold">إعادة ضبط الكل</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- نافذة كشف الركاب -->
+  <div id="manifestModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-slate-800 text-base">كشف ركاب الباصين</h3>
+          <p class="text-xs text-slate-500">قائمة بجميع المقاعد المحجوزة والمشرفين</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="copyManifestText()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">نسخ الكشف نصياً</button>
+          <button type="button" onclick="closeManifestModal()" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="manifestContent" class="p-6 space-y-6 max-h-[75vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- نافذة تأكيد مسح الكل -->
+  <div id="confirmResetModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 class="text-base font-bold text-slate-800">تأكيد إعادة الضبط</h3>
+      <p class="text-xs text-slate-600 leading-relaxed">هل أنت متأكد من مسح جميع الحجوزات في باص 1 وباص 2 للرحلة الحالية؟ لا يمكن التراجع عن هذه الخطوة.</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">إلغاء</button>
+        <button type="button" onclick="confirmResetAction()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">نعم، امسح الكل</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إعدادات المزامنة اللحظية ومشاركة الرحلة -->
+  <div id="syncModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-slate-800 text-base">المزامنة اللحظية ومشاركة الرحلة</h3>
+          <p class="text-xs text-slate-500">اربط الأجهزة معاً لتحديث المقاعد في نفس اللحظة</p>
+        </div>
+        <button onclick="closeSyncModal()" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+        <!-- كود الرحلة ورابط المشاركة -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3">
+          <label for="roomIdInput" class="block text-xs font-bold text-slate-700">كود الرحلة / الغرفة (Trip ID)</label>
+          <div class="flex gap-2">
+            <input
+              type="text"
+              id="roomIdInput"
+              dir="ltr"
+              placeholder="مثال: trip-01"
+              class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm font-mono font-bold text-slate-800 focus:outline-none focus:border-blue-500"
+            />
+            <button type="button" onclick="applyRoomId()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">
+              دخول للرحلة
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500">أي شخص يفتح الصفحة بنفس كود الرحلة سيشاهد ويعدّل نفس الباصين لحظياً.</p>
+          
+          <button type="button" onclick="copyShareLink()" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition flex items-center justify-center gap-2 shadow-xs">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+            </svg>
+            نسخ رابط المشاركة المباشر للجهاز الثاني
+          </button>
+        </div>
+
+        <!-- إعدادات الربط السحابي (Firebase Config) -->
+        <div id="customConfigSection" class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="firebaseConfigInput" class="block text-xs font-bold text-slate-700">إعدادات الربط السحابي (مُثبّتة تلقائياً)</label>
+            <span id="configModeLabel" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-700">مفعل</span>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            تم تثبيت إعدادات مشروع <code class="bg-slate-100 px-1 rounded">bus-rgest</code> داخل الكود لتعمل المزامنة تلقائياً على جميع الأجهزة بدون إعداد يدوي.
+          </p>
+          <textarea
+            id="firebaseConfigInput"
+            rows="4"
+            dir="ltr"
+            placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", ...}'
+            class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono focus:outline-none focus:border-blue-500"
+          ></textarea>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="saveCustomFirebaseConfig()" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+              حفظ وتفعيل المزامنة
+            </button>
+            <button type="button" onclick="clearCustomFirebaseConfig()" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition">
+              استعادة الافتراضي
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- إشعار Toast بسيط -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+    تم الحفظ بنجاح
+  </div>
+
+  <script type="module">
+    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getDatabase, ref, set, onValue, off } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+    // المقاعد الدوارة المميزة في الصورة (45, 46, 50, 51)
+    const ROTATING_SEATS = [45, 46, 50, 51];
+    const STORAGE_KEY_PREFIX = 'two_buses_102_room_';
+    const CUSTOM_FB_CONFIG_KEY = 'two_buses_custom_fb_config_v1';
+
+    // إعدادات Firebase المثبتة مباشرة في الكود
+    const DEFAULT_USER_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBqX-ReJBkeajK4WgkrXraYaZQt6mX7tic",
+      authDomain: "bus-rgest.firebaseapp.com",
+      databaseURL: "https://bus-rgest-default-rtdb.firebaseio.com",
+      projectId: "bus-rgest",
+      storageBucket: "bus-rgest.firebasestorage.app",
+      messagingSenderId: "870631233855",
+      appId: "1:870631233855:web:246b7c56f8c4713ff6db8a",
+      measurementId: "G-2V0XDKF7GD"
+    };
+
+    // هيكل الصفوف مطابق تماماً للصورة (من الأعلى للأسفل)
+    const BUS_ROWS = [
+      { left: [1, 2], center: null, right: [3, 4] },
+      { left: [5, 6], center: null, right: [7, 8] },
+      { left: [9, 10], center: null, right: [11, 12] },
+      { left: [13, 14], center: null, right: [15, 16] },
+      { left: [17, 18], center: null, right: [19, 20] },
+      { left: [21, 22], center: null, right: [23, 24] },
+      { left: 'RESTROOM', center: null, right: [25, 26] },
+      { left: 'MIDDLE_DOOR', center: 'TV', right: [27, 28] },
+      { left: [29, 30], center: null, right: [31, 32] },
+      { left: [33, 34], center: null, right: [35, 36] },
+      { left: [37, 38], center: null, right: [39, 40] },
+      { left: [41, 42], center: null, right: 'EXIT' },
+      { left: [43, 44], center: null, right: [45, 46] },
+      { isBackRow: true, seats: [47, 48, 49, 50, 51] }
+    ];
+
+    // هيكل البيانات للباصين
+    let appState = {
+      bus1: { name: 'باص 1', supervisor: '', seats: {} },
+      bus2: { name: 'باص 2', supervisor: '', seats: {} }
+    };
+
+    let selectedTarget = null; // { busId: 'bus1' | 'bus2', seatNum: number }
+    let viewMode = 'both'; // 'bus1' | 'bus2' | 'both'
+    let currentFilter = 'all';
+    let currentSearch = '';
+
+    // متغيرات المزامنة اللحظية (Realtime Database)
+    let currentRoomId = 'trip-01';
+    let db = null;
+    let activeRoomRef = null;
+    let isCloudConnected = false;
+    let isBuiltInEnv = false;
+
+    // استخراج كود الرحلة من الرابط ?room=...
+    function getRoomFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const r = params.get('room');
+        if (r && r.trim()) {
+          return r.trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'trip-01';
+        }
+      } catch (e) {}
+      return 'trip-01';
+    }
+
+    function updateUrlRoom(roomId) {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('room', roomId);
+        window.history.replaceState({}, '', url.toString());
+      } catch (e) {}
+    }
+
+    // تحديث شارة حالة الاتصال في الشريط العلوي
+    function setSyncStatus(mode, text) {
+      const badge = document.getElementById('syncStatusBadge');
+      const dot = document.getElementById('syncStatusDot');
+      const label = document.getElementById('syncStatusText');
+      const hint = document.getElementById('storageHintText');
+
+      label.textContent = text;
+      if (mode === 'connected') {
+        badge.className = 'cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 transition hover:opacity-80';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        hint.textContent = `مزامنة لحظية مفعلة (${currentRoomId})`;
+      } else if (mode === 'connecting') {
+        badge.className = 'cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 transition hover:opacity-80';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-bounce';
+        hint.textContent = 'جاري الاتصال بالمزامنة اللحظية...';
+      } else {
+        badge.className = 'cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200 transition hover:opacity-80';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        hint.textContent = 'وضع محلي (اضغط على مزامنة للربط)';
+      }
+    }
+
+    // الحصول على إعدادات Firebase المتاحة
+    function resolveFirebaseConfig() {
+      const savedCustom = localStorage.getItem(CUSTOM_FB_CONFIG_KEY);
+      if (savedCustom) {
+        try {
+          const parsed = JSON.parse(savedCustom);
+          if (parsed && parsed.databaseURL) return parsed;
+        } catch (e) {}
+      }
+      if (DEFAULT_USER_FIREBASE_CONFIG && DEFAULT_USER_FIREBASE_CONFIG.databaseURL) {
+        return DEFAULT_USER_FIREBASE_CONFIG;
+      }
+      return null;
+    }
+
+    // تهيئة Firebase Realtime Database والاتصال
+    async function initCloudSync() {
+      const config = resolveFirebaseConfig();
+      const configModeLabel = document.getElementById('configModeLabel');
+
+      if (!config) {
+        isCloudConnected = false;
+        setSyncStatus('local', 'وضع محلي');
+        configModeLabel.textContent = 'غير مفعل';
+        configModeLabel.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600';
+        return;
+      }
+
+      try {
+        setSyncStatus('connecting', 'جاري الاتصال...');
+        configModeLabel.textContent = 'مفعل';
+        configModeLabel.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-700';
+
+        for (const existingApp of getApps()) {
+          await deleteApp(existingApp);
+        }
+
+        const app = initializeApp(config);
+        db = getDatabase(app);
+
+        const connectedRef = ref(db, '.info/connected');
+        onValue(connectedRef, (snap) => {
+          if (snap.val() === true) {
+            isCloudConnected = true;
+            setSyncStatus('connected', 'متصل لحظياً');
+          } else {
+            isCloudConnected = false;
+            setSyncStatus('connecting', 'جاري إعادة الاتصال...');
+          }
+        });
+
+        subscribeToRoom(currentRoomId);
+      } catch (err) {
+        console.error('Sync init error:', err);
+        isCloudConnected = false;
+        setSyncStatus('local', 'وضع محلي (تعذر الربط)');
+      }
+    }
+
+    // الاشتراك في مسار الرحلة داخل Realtime Database
+    function subscribeToRoom(roomId) {
+      if (!db) return;
+      if (activeRoomRef) {
+        off(activeRoomRef);
+        activeRoomRef = null;
+      }
+
+      activeRoomRef = ref(db, `bus_trips/${roomId}`);
+
+      onValue(
+        activeRoomRef,
+        (snapshot) => {
+          isCloudConnected = true;
+          setSyncStatus('connected', 'متصل لحظياً');
+
+          if (snapshot.exists()) {
+            const data = snapshot.val();
+            if (data && (data.bus1 || data.bus2)) {
+              appState = {
+                bus1: {
+                  name: data.bus1?.name || 'باص 1',
+                  supervisor: data.bus1?.supervisor || '',
+                  seats: data.bus1?.seats || {}
+                },
+                bus2: {
+                  name: data.bus2?.name || 'باص 2',
+                  supervisor: data.bus2?.supervisor || '',
+                  seats: data.bus2?.seats || {}
+                }
+              };
+              localStorage.setItem(STORAGE_KEY_PREFIX + roomId, JSON.stringify(appState));
+              syncInputsFromState();
+              renderAllBuses();
+              updateStats();
+              if (selectedTarget) {
+                refreshSelectedEditorValues();
+              }
+            }
+          } else {
+            pushStateToCloud();
+          }
+        },
+        (error) => {
+          console.error('Realtime DB listener error:', error);
+          isCloudConnected = false;
+          setSyncStatus('local', 'وضع محلي (خطأ صلاحيات)');
+        }
+      );
+    }
+
+    // رفع التعديلات إلى Realtime Database
+    async function pushStateToCloud() {
+      if (!db) return;
+      try {
+        const roomRef = ref(db, `bus_trips/${currentRoomId}`);
+        await set(roomRef, {
+          bus1: appState.bus1,
+          bus2: appState.bus2,
+          updatedAt: Date.now()
+        });
+      } catch (err) {
+        console.error('Error pushing state to cloud:', err);
+        showToast('تعذر رفع التحديث للسحابة');
+      }
+    }
+
+    // تحميل البيانات المحلية للغرفة المختارة
+    function loadLocalRoomState(roomId) {
+      appState = {
+        bus1: { name: 'باص 1', supervisor: '', seats: {} },
+        bus2: { name: 'باص 2', supervisor: '', seats: {} }
+      };
+
+      const saved = localStorage.getItem(STORAGE_KEY_PREFIX + roomId);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.bus1 && parsed.bus2) {
+            appState = parsed;
+          }
+        } catch (e) {}
+      } else if (roomId === 'trip-01') {
+        const legacySaved = localStorage.getItem('two_buses_102_layout_v1');
+        if (legacySaved) {
+          try {
+            const parsed = JSON.parse(legacySaved);
+            if (parsed && parsed.bus1 && parsed.bus2) appState = parsed;
+          } catch (e) {}
+        }
+      }
+    }
+
+    // تهيئة البيانات عند التحميل
+    function init() {
+      currentRoomId = getRoomFromUrl();
+      document.getElementById('headerRoomLabel').textContent = currentRoomId;
+      document.getElementById('roomIdInput').value = currentRoomId;
+
+      const activeCfg = resolveFirebaseConfig();
+      if (activeCfg) {
+        document.getElementById('firebaseConfigInput').value = JSON.stringify(activeCfg, null, 2);
+      }
+
+      loadLocalRoomState(currentRoomId);
+
+      // ضبط الوضع الافتراضي للشاشة
+      viewMode = window.innerWidth >= 1280 ? 'both' : 'bus1';
+      syncInputsFromState();
+      applyViewMode();
+      renderAllBuses();
+      updateStats();
+
+      // بدء الاتصال بالمزامنة اللحظية
+      initCloudSync();
+    }
+
+    function syncInputsFromState() {
+      ['bus1', 'bus2'].forEach((busId) => {
+        const nameEl = document.getElementById(`busName-${busId}`);
+        const supEl = document.getElementById(`busSupervisor-${busId}`);
+        if (document.activeElement !== nameEl) {
+          nameEl.value = appState[busId].name || (busId === 'bus1' ? 'باص 1' : 'باص 2');
+        }
+        if (document.activeElement !== supEl) {
+          supEl.value = appState[busId].supervisor || '';
+        }
+      });
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY_PREFIX + currentRoomId, JSON.stringify(appState));
+      updateStats();
+      if (db) {
+        pushStateToCloud();
+      }
+    }
+
+    function updateBusMeta(busId, field, value) {
+      const cleanVal = value.trim();
+      if (field === 'name') {
+        appState[busId].name = cleanVal || (busId === 'bus1' ? 'باص 1' : 'باص 2');
+      } else {
+        appState[busId].supervisor = cleanVal;
+      }
+      saveState();
+      updateTabLabels();
+      showToast('تم تحديث بيانات الباص');
+    }
+
+    function updateTabLabels() {
+      document.getElementById('tab-bus1').textContent = appState.bus1.name;
+      document.getElementById('tab-bus2').textContent = appState.bus2.name;
+      document.getElementById('miniLabelBus1').textContent = appState.bus1.name;
+      document.getElementById('miniLabelBus2').textContent = appState.bus2.name;
+    }
+
+    // التحكم في وضع العرض (باص 1 / باص 2 / الباصين معاً)
+    function setViewMode(mode) {
+      viewMode = mode;
+      applyViewMode();
+    }
+
+    function applyViewMode() {
+      updateTabLabels();
+
+      ['bus1', 'bus2', 'both'].forEach((t) => {
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === viewMode) {
+          btn.className = 'view-tab flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-blue-600 text-white shadow-xs';
+        } else {
+          btn.className = 'view-tab flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100';
+        }
+      });
+
+      const wrapper = document.getElementById('busesWrapper');
+      const c1 = document.getElementById('busContainer-bus1');
+      const c2 = document.getElementById('busContainer-bus2');
+
+      if (viewMode === 'both') {
+        wrapper.className = 'w-full grid grid-cols-1 md:grid-cols-2 gap-6 items-start justify-items-center';
+        c1.classList.remove('hidden');
+        c1.classList.add('flex');
+        c2.classList.remove('hidden');
+        c2.classList.add('flex');
+      } else if (viewMode === 'bus1') {
+        wrapper.className = 'w-full grid grid-cols-1 gap-6 items-start justify-items-center';
+        c1.classList.remove('hidden');
+        c1.classList.add('flex');
+        c2.classList.add('hidden');
+        c2.classList.remove('flex');
+      } else {
+        wrapper.className = 'w-full grid grid-cols-1 gap-6 items-start justify-items-center';
+        c2.classList.remove('hidden');
+        c2.classList.add('flex');
+        c1.classList.add('hidden');
+        c1.classList.remove('flex');
+      }
+    }
+
+    // بناء واجهة مقاعد الباصين
+    function renderAllBuses() {
+      renderBus('bus1');
+      renderBus('bus2');
+    }
+
+    function renderBus(busId) {
+      const container = document.getElementById(`busInterior-${busId}`);
+      container.innerHTML = '';
+
+      BUS_ROWS.forEach((row) => {
+        const rowEl = document.createElement('div');
+
+        if (row.isBackRow) {
+          rowEl.className = 'grid grid-cols-5 gap-1.5 pt-1 border-t border-dashed border-slate-200';
+          row.seats.forEach((num) => {
+            rowEl.appendChild(createSeatElement(busId, num));
+          });
+        } else {
+          rowEl.className = 'grid grid-cols-12 items-center gap-1.5';
+
+          const leftCol = document.createElement('div');
+          leftCol.className = 'col-span-5 grid grid-cols-2 gap-1.5';
+          if (Array.isArray(row.left)) {
+            row.left.forEach((num) => leftCol.appendChild(createSeatElement(busId, num)));
+          } else if (row.left === 'RESTROOM') {
+            leftCol.className = 'col-span-5 flex items-center justify-center';
+            leftCol.innerHTML = `
+              <div class="w-full py-1.5 px-2 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center gap-1.5 text-slate-600" title="دورة مياه">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-700" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M7.5 6a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM6 8h3a1 1 0 011 1v5H8.5v6h-2v-6H5V9a1 1 0 011-1zm10.5-2a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm-1.7 2h3.4c.4 0 .8.3.9.7l1.2 4.3h-1.8v7h-2v-7h-2v7h-2v-7h-1.8l1.2-4.3c.1-.4.5-.7.9-.7z"/>
+                </svg>
+                <span class="text-[10px] font-bold">حمام</span>
+              </div>
+            `;
+          } else if (row.left === 'MIDDLE_DOOR') {
+            leftCol.className = 'col-span-5 flex items-center justify-start';
+            leftCol.innerHTML = `
+              <div class="w-full py-1 px-2 rounded-lg bg-slate-200/70 border border-slate-300/70 flex items-center justify-between">
+                <div class="flex items-end gap-0.5">
+                  <div class="w-2 h-5 bg-white rounded-2xs"></div>
+                  <div class="w-2 h-3.5 bg-white rounded-2xs"></div>
+                  <div class="w-2 h-2 bg-white rounded-2xs"></div>
+                </div>
+                <span class="text-[10px] font-bold text-slate-600">باب أوسط</span>
+              </div>
+            `;
+          }
+
+          const aisleCol = document.createElement('div');
+          aisleCol.className = 'col-span-2 flex items-center justify-center';
+          if (row.center === 'TV') {
+            aisleCol.innerHTML = `
+              <span class="px-1.5 py-0.5 rounded bg-slate-200 border border-slate-300 text-[9px] font-extrabold text-slate-600">TV</span>
+            `;
+          }
+
+          const rightCol = document.createElement('div');
+          rightCol.className = 'col-span-5 grid grid-cols-2 gap-1.5';
+          if (Array.isArray(row.right)) {
+            row.right.forEach((num) => rightCol.appendChild(createSeatElement(busId, num)));
+          } else if (row.right === 'EXIT') {
+            rightCol.className = 'col-span-5 flex items-center justify-center';
+            rightCol.innerHTML = `
+              <div class="w-full py-1.5 px-2 rounded-lg bg-rose-50 border border-rose-200 flex items-center justify-center gap-1 text-rose-600">
+                <span class="text-[10px] font-extrabold tracking-wide">مخرج طوارئ</span>
+                <span class="text-xs font-bold">▸</span>
+              </div>
+            `;
+          }
+
+          rowEl.appendChild(leftCol);
+          rowEl.appendChild(aisleCol);
+          rowEl.appendChild(rightCol);
+        }
+
+        container.appendChild(rowEl);
+      });
+    }
+
+    // إنشاء زر المقعد الفردي
+    function createSeatElement(busId, num) {
+      const info = appState[busId].seats[num] || { status: 'available', name: '', phone: '' };
+      const isRotating = ROTATING_SEATS.includes(num);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.onclick = () => selectSeat(busId, num);
+
+      let statusClass = isRotating ? 'seat-rotating-available' : 'seat-available';
+      if (info.status === 'reserved') statusClass = 'seat-reserved';
+      if (info.status === 'vip') statusClass = 'seat-vip';
+
+      const matchesFilter =
+        currentFilter === 'all' ||
+        (currentFilter === 'available' && info.status === 'available') ||
+        (currentFilter === 'reserved' && (info.status === 'reserved' || info.status === 'vip'));
+
+      const q = currentSearch.trim().toLowerCase();
+      const matchesSearch =
+        !q ||
+        String(num).includes(q) ||
+        (info.name && info.name.toLowerCase().includes(q)) ||
+        (info.phone && info.phone.toLowerCase().includes(q));
+
+      const isDimmed = !matchesFilter || !matchesSearch;
+      const isSelected = selectedTarget && selectedTarget.busId === busId && selectedTarget.seatNum === num;
+
+      btn.className = `seat-btn h-11 sm:h-12 w-full flex flex-col items-center justify-center px-1 ${statusClass} ${isSelected ? 'seat-selected' : ''} ${isDimmed ? 'seat-dimmed' : ''}`;
+      btn.title = info.name ? `${appState[busId].name} - مقعد ${num}: ${info.name}` : `${appState[busId].name} - مقعد ${num}`;
+
+      const firstName = info.name ? info.name.trim().split(' ')[0] : '';
+      btn.innerHTML = `
+        <span class="text-xs sm:text-sm font-extrabold leading-none">${num}</span>
+        ${firstName ? `<span class="text-[9px] font-medium truncate max-w-full mt-0.5 opacity-95">${escapeHtml(firstName)}</span>` : ''}
+      `;
+
+      return btn;
+    }
+
+    // تحديث حقول لوحة التعديل إذا وصلت بيانات جديدة من جهاز آخر أثناء فتح المقعد
+    function refreshSelectedEditorValues() {
+      if (!selectedTarget) return;
+      const { busId, seatNum } = selectedTarget;
+      const info = appState[busId].seats[seatNum] || { status: 'available', name: '', phone: '' };
+      document.getElementById('formBusBadge').textContent = appState[busId].name;
+
+      const nameInput = document.getElementById('passengerName');
+      const phoneInput = document.getElementById('passengerPhone');
+      if (document.activeElement !== nameInput && document.activeElement !== phoneInput) {
+        const radios = document.getElementsByName('seatStatus');
+        radios.forEach((r) => {
+          r.checked = r.value === info.status;
+        });
+        nameInput.value = info.name || '';
+        phoneInput.value = info.phone || '';
+      }
+    }
+
+    // اختيار مقعد لفتحه في لوحة التعديل
+    function selectSeat(busId, num) {
+      selectedTarget = { busId, seatNum: num };
+      const info = appState[busId].seats[num] || { status: 'available', name: '', phone: '' };
+      const isRotating = ROTATING_SEATS.includes(num);
+
+      document.getElementById('emptyEditorState').classList.add('hidden');
+      const form = document.getElementById('seatForm');
+      form.classList.remove('hidden');
+
+      document.getElementById('formSeatBadge').textContent = num;
+      document.getElementById('formSeatBadge').className = `w-9 h-9 rounded-xl text-white font-bold flex items-center justify-center text-base shadow-sm ${isRotating ? 'bg-slate-600' : 'bg-blue-600'}`;
+      document.getElementById('formBusBadge').textContent = appState[busId].name;
+      document.getElementById('formSeatTypeLabel').textContent = isRotating ? 'مقعد دوار (Rotating Seat)' : 'مقعد قياسي';
+
+      const radios = document.getElementsByName('seatStatus');
+      radios.forEach((r) => {
+        r.checked = r.value === info.status;
+      });
+
+      document.getElementById('passengerName').value = info.name || '';
+      document.getElementById('passengerPhone').value = info.phone || '';
+
+      const transferBox = document.getElementById('transferBox');
+      const targetSelect = document.getElementById('transferTargetSeat');
+      const otherBusId = busId === 'bus1' ? 'bus2' : 'bus1';
+
+      if (info.status !== 'available' || info.name) {
+        transferBox.classList.remove('hidden');
+        targetSelect.innerHTML = '';
+        let freeCount = 0;
+        for (let i = 1; i <= 51; i++) {
+          const s = appState[otherBusId].seats[i];
+          if (!s || s.status === 'available') {
+            freeCount++;
+            const opt = document.createElement('option');
+            opt.value = i;
+            opt.textContent = `${appState[otherBusId].name} - مقعد ${i}`;
+            targetSelect.appendChild(opt);
+          }
+        }
+        if (freeCount === 0) {
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = `لا توجد مقاعد متاحة في ${appState[otherBusId].name}`;
+          targetSelect.appendChild(opt);
+        }
+      } else {
+        transferBox.classList.add('hidden');
+      }
+
+      renderAllBuses();
+
+      if (window.innerWidth < 1024) {
+        document.getElementById('editorCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function closeEditor() {
+      selectedTarget = null;
+      document.getElementById('seatForm').classList.add('hidden');
+      document.getElementById('emptyEditorState').classList.remove('hidden');
+      renderAllBuses();
+    }
+
+    // حفظ تعديلات المقعد
+    function saveSeatData(e) {
+      e.preventDefault();
+      if (!selectedTarget) return;
+      const { busId, seatNum } = selectedTarget;
+
+      const selectedRadio = document.querySelector('input[name="seatStatus"]:checked');
+      let status = selectedRadio ? selectedRadio.value : 'available';
+      const name = document.getElementById('passengerName').value.trim();
+      const phone = document.getElementById('passengerPhone').value.trim();
+
+      if (name && status === 'available') {
+        status = 'reserved';
+        document.querySelector('input[name="seatStatus"][value="reserved"]').checked = true;
+      }
+
+      if (status === 'available' && !name && !phone) {
+        delete appState[busId].seats[seatNum];
+      } else {
+        appState[busId].seats[seatNum] = { status, name, phone };
+      }
+
+      saveState();
+      selectSeat(busId, seatNum);
+      showToast(`تم تحديث مقعد ${seatNum} في ${appState[busId].name}`);
+    }
+
+    // نقل راكب من باص إلى آخر
+    function transferPassenger() {
+      if (!selectedTarget) return;
+      const { busId, seatNum } = selectedTarget;
+      const targetSeatNum = Number(document.getElementById('transferTargetSeat').value);
+      if (!targetSeatNum) return;
+
+      const otherBusId = busId === 'bus1' ? 'bus2' : 'bus1';
+      const currentData = appState[busId].seats[seatNum];
+      if (!currentData) return;
+
+      appState[otherBusId].seats[targetSeatNum] = { ...currentData };
+      delete appState[busId].seats[seatNum];
+
+      saveState();
+      if (viewMode !== 'both' && viewMode !== otherBusId) {
+        setViewMode(otherBusId);
+      }
+      selectSeat(otherBusId, targetSeatNum);
+      showToast(`تم النقل إلى ${appState[otherBusId].name} (مقعد ${targetSeatNum})`);
+    }
+
+    function clearCurrentSeat() {
+      if (!selectedTarget) return;
+      const { busId, seatNum } = selectedTarget;
+      delete appState[busId].seats[seatNum];
+      saveState();
+      selectSeat(busId, seatNum);
+      showToast(`تم إفراغ مقعد ${seatNum} في ${appState[busId].name}`);
+    }
+
+    // تحديث الإحصائيات الكلية ولكل باص
+    function updateStats() {
+      let totalReserved = 0;
+      let totalVip = 0;
+
+      ['bus1', 'bus2'].forEach((busId) => {
+        let busBooked = 0;
+        for (let i = 1; i <= 51; i++) {
+          const s = appState[busId].seats[i];
+          if (s) {
+            if (s.status === 'reserved') {
+              totalReserved++;
+              busBooked++;
+            } else if (s.status === 'vip') {
+              totalVip++;
+              busBooked++;
+            }
+          }
+        }
+        document.getElementById(`miniStats${busId === 'bus1' ? 'Bus1' : 'Bus2'}`).textContent = `${busBooked} / 51`;
+        document.getElementById(`badgeCount-${busId}`).textContent = `${busBooked} / 51`;
+      });
+
+      const totalAvailable = 102 - (totalReserved + totalVip);
+      document.getElementById('statAvailable').textContent = totalAvailable;
+      document.getElementById('statReserved').textContent = totalReserved;
+      document.getElementById('statVip').textContent = totalVip;
+      updateTabLabels();
+    }
+
+    // البحث والتصفية
+    function handleSearch(val) {
+      currentSearch = val;
+      renderAllBuses();
+    }
+
+    function setFilter(filterType) {
+      currentFilter = filterType;
+      document.querySelectorAll('.filter-chip').forEach((btn) => {
+        btn.className = 'filter-chip px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+      });
+      const activeBtn = document.getElementById(`filter-${filterType}`);
+      if (activeBtn) {
+        activeBtn.className = 'filter-chip px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-white transition';
+      }
+      renderAllBuses();
+    }
+
+    // كشف الركاب للباصين
+    function openManifestModal() {
+      const container = document.getElementById('manifestContent');
+      container.innerHTML = '';
+
+      ['bus1', 'bus2'].forEach((busId) => {
+        const bus = appState[busId];
+        const section = document.createElement('div');
+        section.className = 'space-y-2.5';
+
+        let rowsHtml = '';
+        let count = 0;
+        for (let i = 1; i <= 51; i++) {
+          const s = bus.seats[i];
+          if (s && (s.status !== 'available' || s.name)) {
+            count++;
+            const badge =
+              s.status === 'vip'
+                ? '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-700 text-xs font-bold">مشرف / VIP</span>'
+                : '<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700 text-xs font-bold">محجوز</span>';
+
+            rowsHtml += `
+              <tr>
+                <td class="py-2.5 pr-2 font-extrabold text-slate-800">#${i}</td>
+                <td class="py-2.5 font-semibold text-slate-700">${escapeHtml(s.name || 'بدون اسم')}</td>
+                <td class="py-2.5 text-slate-500 text-xs">${escapeHtml(s.phone || '-')}</td>
+                <td class="py-2.5">${badge}</td>
+              </tr>
+            `;
+          }
+        }
+
+        if (count === 0) {
+          rowsHtml = `<tr><td colspan="4" class="py-4 text-center text-slate-400 text-xs">لا توجد مقاعد محجوزة في هذا الباص</td></tr>`;
+        }
+
+        section.innerHTML = `
+          <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200/70">
+            <div>
+              <h4 class="font-bold text-slate-800 text-sm">${escapeHtml(bus.name)}</h4>
+              ${bus.supervisor ? `<p class="text-[11px] text-slate-500">المشرف: ${escapeHtml(bus.supervisor)}</p>` : ''}
+            </div>
+            <span class="text-xs font-bold text-slate-600">${count} / 51 راكب</span>
+          </div>
+          <table class="w-full text-right border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] font-bold text-slate-500">
+                <th class="pb-2 pr-2 w-16">المقعد</th>
+                <th class="pb-2">اسم الراكب</th>
+                <th class="pb-2">الهاتف / ملاحظات</th>
+                <th class="pb-2 w-24">الحالة</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-sm">${rowsHtml}</tbody>
+          </table>
+        `;
+        container.appendChild(section);
+      });
+
+      const modal = document.getElementById('manifestModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeManifestModal() {
+      const modal = document.getElementById('manifestModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyManifestText() {
+      let lines = [`📋 *كشف ركاب الباصين (رحلة: ${currentRoomId})*`];
+      let totalCount = 0;
+
+      ['bus1', 'bus2'].forEach((busId) => {
+        const bus = appState[busId];
+        lines.push('', `🚌 *${bus.name}*${bus.supervisor ? ` (المشرف: ${bus.supervisor})` : ''}`);
+        lines.push('-----------------------');
+        let busCount = 0;
+        for (let i = 1; i <= 51; i++) {
+          const s = bus.seats[i];
+          if (s && (s.status !== 'available' || s.name)) {
+            busCount++;
+            totalCount++;
+            const tag = s.status === 'vip' ? ' [مشرف]' : '';
+            const phone = s.phone ? ` (${s.phone})` : '';
+            lines.push(`• مقعد ${i}: ${s.name || 'محجوز'}${phone}${tag}`);
+          }
+        }
+        if (busCount === 0) {
+          lines.push('• لا توجد حجوزات');
+        }
+      });
+
+      if (totalCount === 0) {
+        showToast('لا توجد حجوزات لنسخها');
+        return;
+      }
+
+      copyToClipboardFallback(lines.join('\n'));
+      showToast('تم نسخ كشف الباصين إلى الحافظة');
+    }
+
+    // نافذة المزامنة ومشاركة الرابط
+    function openSyncModal() {
+      document.getElementById('roomIdInput').value = currentRoomId;
+      if (isBuiltInEnv) {
+        document.getElementById('customConfigSection').classList.add('hidden');
+      } else {
+        document.getElementById('customConfigSection').classList.remove('hidden');
+      }
+      const modal = document.getElementById('syncModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSyncModal() {
+      const modal = document.getElementById('syncModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function applyRoomId() {
+      const raw = document.getElementById('roomIdInput').value.trim();
+      const cleanRoom = raw.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'trip-01';
+      currentRoomId = cleanRoom;
+      document.getElementById('roomIdInput').value = cleanRoom;
+      document.getElementById('headerRoomLabel').textContent = cleanRoom;
+      updateUrlRoom(cleanRoom);
+
+      closeEditor();
+      loadLocalRoomState(cleanRoom);
+      syncInputsFromState();
+      renderAllBuses();
+      updateStats();
+
+      if (db) {
+        subscribeToRoom(cleanRoom);
+        showToast(`تم الانتقال للرحلة: ${cleanRoom}`);
+      } else {
+        showToast(`تم تغيير كود الرحلة محلياً إلى: ${cleanRoom}`);
+      }
+      closeSyncModal();
+    }
+
+    function copyShareLink() {
+      let shareUrl = window.location.href;
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('room', currentRoomId);
+        shareUrl = url.toString();
+      } catch (e) {}
+
+      copyToClipboardFallback(shareUrl);
+      showToast('تم نسخ رابط المشاركة! أرسله للجهاز الثاني');
+    }
+
+    function saveCustomFirebaseConfig() {
+      const raw = document.getElementById('firebaseConfigInput').value.trim();
+      if (!raw) {
+        showToast('الرجاء لصق كود الإعدادات أولاً');
+        return;
+      }
+      try {
+        const normalized = raw.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":').replace(/'/g, '"');
+        const parsed = JSON.parse(normalized);
+        if (!parsed.databaseURL || !parsed.apiKey) {
+          showToast('تأكد من وجود apiKey و databaseURL');
+          return;
+        }
+        localStorage.setItem(CUSTOM_FB_CONFIG_KEY, JSON.stringify(parsed));
+        document.getElementById('firebaseConfigInput').value = JSON.stringify(parsed, null, 2);
+        initCloudSync();
+        showToast('تم حفظ الإعدادات وتفعيل المزامنة');
+      } catch (e) {
+        showToast('صيغة الإعدادات غير صحيحة (تأكد من صيغة JSON)');
+      }
+    }
+
+    function clearCustomFirebaseConfig() {
+      localStorage.removeItem(CUSTOM_FB_CONFIG_KEY);
+      const defaultStr = JSON.stringify(DEFAULT_USER_FIREBASE_CONFIG, null, 2);
+      document.getElementById('firebaseConfigInput').value = defaultStr;
+      initCloudSync();
+      showToast('تمت استعادة الإعدادات الافتراضية المثبتة');
+    }
+
+    function copyToClipboardFallback(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
+
+    // تصدير واستيراد JSON
+    function exportData() {
+      const dataStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `two-buses-${currentRoomId}-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تحميل ملف الباصين');
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.bus1 && parsed.bus2) {
+            appState = parsed;
+            syncInputsFromState();
+            saveState();
+            closeEditor();
+            showToast('تم استيراد بيانات الباصين بنجاح');
+          } else {
+            showToast('صيغة الملف غير متوافقة');
+          }
+        } catch (err) {
+          showToast('صيغة الملف غير صحيحة');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // إعادة الضبط
+    function resetAllSeats() {
+      const modal = document.getElementById('confirmResetModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('confirmResetModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmResetAction() {
+      appState.bus1.seats = {};
+      appState.bus2.seats = {};
+      saveState();
+      closeEditor();
+      closeResetModal();
+      showToast('تم مسح حجوزات الباصين');
+    }
+
+    // إشعار سريع
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    Object.assign(window, {
+      openManifestModal,
+      closeManifestModal,
+      copyManifestText,
+      exportData,
+      importData,
+      handleSearch,
+      setFilter,
+      saveSeatData,
+      closeEditor,
+      transferPassenger,
+      clearCurrentSeat,
+      resetAllSeats,
+      closeResetModal,
+      confirmResetAction,
+      setViewMode,
+      updateBusMeta,
+      openSyncModal,
+      closeSyncModal,
+      applyRoomId,
+      copyShareLink,
+      saveCustomFirebaseConfig,
+      clearCustomFirebaseConfig
+    });
+
+    window.onload = init;
+  </script>
+</body>
+</html>
