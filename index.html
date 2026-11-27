@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+html_code = """<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -15,7 +15,7 @@
     }
 
     .seat-btn {
-      border-radius: 0.75rem;
+      border-radius: 0.65rem;
       border-width: 1.5px;
       transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
@@ -188,7 +188,7 @@
             />
           </div>
 
-          <!-- مقدمة الباص (باب أمامي + شاشة + سائق) -->
+          <!-- مقدمة الباص (باب أمامي + شاشة TV + السائق) -->
           <div class="bg-slate-100 px-3.5 py-2.5 border-b border-slate-200 grid grid-cols-12 items-center gap-1.5 text-center">
             <div class="col-span-5 py-1.5 px-2 rounded-lg bg-white border border-slate-200 text-[10px] font-bold text-slate-600">باب أمامي</div>
             <div class="col-span-2 flex justify-center">
@@ -225,7 +225,7 @@
             />
           </div>
 
-          <!-- مقدمة الباص (باب أمامي + شاشة + سائق) -->
+          <!-- مقدمة الباص (باب أمامي + شاشة TV + السائق) -->
           <div class="bg-slate-100 px-3.5 py-2.5 border-b border-slate-200 grid grid-cols-12 items-center gap-1.5 text-center">
             <div class="col-span-5 py-1.5 px-2 rounded-lg bg-white border border-slate-200 text-[10px] font-bold text-slate-600">باب أمامي</div>
             <div class="col-span-2 flex justify-center">
@@ -485,7 +485,7 @@
       measurementId: "G-2V0XDKF7GD"
     };
 
-    // هيكل الصفوف مطابق تماماً للصورة (من الأعلى للأسفل)
+    // هيكل الصفوف مطابق تماماً للصورة المرجعية (من الأعلى للأسفل)
     const BUS_ROWS = [
       { left: [1, 2], center: null, right: [3, 4] },
       { left: [5, 6], center: null, right: [7, 8] },
@@ -521,7 +521,6 @@
     let isCloudConnected = false;
     let isBuiltInEnv = false;
 
-    // استخراج كود الرحلة من الرابط ?room=...
     function getRoomFromUrl() {
       try {
         const params = new URLSearchParams(window.location.search);
@@ -541,7 +540,6 @@
       } catch (e) {}
     }
 
-    // تحديث شارة حالة الاتصال في الشريط العلوي
     function setSyncStatus(mode, text) {
       const badge = document.getElementById('syncStatusBadge');
       const dot = document.getElementById('syncStatusDot');
@@ -564,7 +562,6 @@
       }
     }
 
-    // الحصول على إعدادات Firebase المتاحة
     function resolveFirebaseConfig() {
       const savedCustom = localStorage.getItem(CUSTOM_FB_CONFIG_KEY);
       if (savedCustom) {
@@ -579,7 +576,6 @@
       return null;
     }
 
-    // تهيئة Firebase Realtime Database والاتصال
     async function initCloudSync() {
       const config = resolveFirebaseConfig();
       const configModeLabel = document.getElementById('configModeLabel');
@@ -623,7 +619,6 @@
       }
     }
 
-    // الاشتراك في مسار الرحلة داخل Realtime Database
     function subscribeToRoom(roomId) {
       if (!db) return;
       if (activeRoomRef) {
@@ -674,7 +669,6 @@
       );
     }
 
-    // رفع التعديلات إلى Realtime Database
     async function pushStateToCloud() {
       if (!db) return;
       try {
@@ -690,7 +684,6 @@
       }
     }
 
-    // تحميل البيانات المحلية للغرفة المختارة
     function loadLocalRoomState(roomId) {
       appState = {
         bus1: { name: 'باص 1', supervisor: '', seats: {} },
@@ -716,7 +709,6 @@
       }
     }
 
-    // تهيئة البيانات عند التحميل
     function init() {
       currentRoomId = getRoomFromUrl();
       document.getElementById('headerRoomLabel').textContent = currentRoomId;
@@ -729,14 +721,12 @@
 
       loadLocalRoomState(currentRoomId);
 
-      // ضبط الوضع الافتراضي للشاشة
       viewMode = window.innerWidth >= 1280 ? 'both' : 'bus1';
       syncInputsFromState();
       applyViewMode();
       renderAllBuses();
       updateStats();
 
-      // بدء الاتصال بالمزامنة اللحظية
       initCloudSync();
     }
 
@@ -780,7 +770,6 @@
       document.getElementById('miniLabelBus2').textContent = appState.bus2.name;
     }
 
-    // التحكم في وضع العرض (باص 1 / باص 2 / الباصين معاً)
     function setViewMode(mode) {
       viewMode = mode;
       applyViewMode();
@@ -823,12 +812,12 @@
       }
     }
 
-    // بناء واجهة مقاعد الباصين
     function renderAllBuses() {
       renderBus('bus1');
       renderBus('bus2');
     }
 
+    // بناء واجهة مقاعد الباص بدقة مطابقة للصورة المرجعية
     function renderBus(busId) {
       const container = document.getElementById(`busInterior-${busId}`);
       container.innerHTML = '';
@@ -837,13 +826,14 @@
         const rowEl = document.createElement('div');
 
         if (row.isBackRow) {
-          rowEl.className = 'grid grid-cols-5 gap-1.5 pt-1 border-t border-dashed border-slate-200';
+          rowEl.className = 'grid grid-cols-5 gap-1.5 pt-2 mt-1 border-t border-dashed border-slate-300';
           row.seats.forEach((num) => {
             rowEl.appendChild(createSeatElement(busId, num));
           });
         } else {
           rowEl.className = 'grid grid-cols-12 items-center gap-1.5';
 
+          // الجانب الأيمن في RTL (يمثل الجانب الأيسر في مخطط الباص FRONT DOOR / MIDDLE DOOR)
           const leftCol = document.createElement('div');
           leftCol.className = 'col-span-5 grid grid-cols-2 gap-1.5';
           if (Array.isArray(row.left)) {
@@ -851,8 +841,8 @@
           } else if (row.left === 'RESTROOM') {
             leftCol.className = 'col-span-5 flex items-center justify-center';
             leftCol.innerHTML = `
-              <div class="w-full py-1.5 px-2 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center gap-1.5 text-slate-600" title="دورة مياه">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-700" viewBox="0 0 24 24" fill="currentColor">
+              <div class="w-full py-1.5 px-2 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center gap-1.5 text-slate-700" title="دورة مياه (RESTROOM)">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-700 shrink-0" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M7.5 6a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM6 8h3a1 1 0 011 1v5H8.5v6h-2v-6H5V9a1 1 0 011-1zm10.5-2a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm-1.7 2h3.4c.4 0 .8.3.9.7l1.2 4.3h-1.8v7h-2v-7h-2v7h-2v-7h-1.8l1.2-4.3c.1-.4.5-.7.9-.7z"/>
                 </svg>
                 <span class="text-[10px] font-bold">حمام</span>
@@ -861,25 +851,27 @@
           } else if (row.left === 'MIDDLE_DOOR') {
             leftCol.className = 'col-span-5 flex items-center justify-start';
             leftCol.innerHTML = `
-              <div class="w-full py-1 px-2 rounded-lg bg-slate-200/70 border border-slate-300/70 flex items-center justify-between">
+              <div class="w-full py-1.5 px-2 rounded-lg bg-slate-200/75 border border-slate-300/80 flex items-center justify-between">
                 <div class="flex items-end gap-0.5">
-                  <div class="w-2 h-5 bg-white rounded-2xs"></div>
-                  <div class="w-2 h-3.5 bg-white rounded-2xs"></div>
-                  <div class="w-2 h-2 bg-white rounded-2xs"></div>
+                  <div class="w-2 h-5 bg-white rounded-2xs border border-slate-200"></div>
+                  <div class="w-2 h-3.5 bg-white rounded-2xs border border-slate-200"></div>
+                  <div class="w-2 h-2 bg-white rounded-2xs border border-slate-200"></div>
                 </div>
-                <span class="text-[10px] font-bold text-slate-600">باب أوسط</span>
+                <span class="text-[10px] font-bold text-slate-700">باب أوسط</span>
               </div>
             `;
           }
 
+          // الممر الأوسط (مع شاشة TV في الصف الثامن)
           const aisleCol = document.createElement('div');
           aisleCol.className = 'col-span-2 flex items-center justify-center';
           if (row.center === 'TV') {
             aisleCol.innerHTML = `
-              <span class="px-1.5 py-0.5 rounded bg-slate-200 border border-slate-300 text-[9px] font-extrabold text-slate-600">TV</span>
+              <span class="px-1.5 py-0.5 rounded bg-slate-200 border border-slate-300 text-[9px] font-extrabold text-slate-700">TV</span>
             `;
           }
 
+          // الجانب الآخر (يمثل الجانب الأيمن في مخطط الباص + مخرج الطوارئ)
           const rightCol = document.createElement('div');
           rightCol.className = 'col-span-5 grid grid-cols-2 gap-1.5';
           if (Array.isArray(row.right)) {
@@ -903,7 +895,6 @@
       });
     }
 
-    // إنشاء زر المقعد الفردي
     function createSeatElement(busId, num) {
       const info = appState[busId].seats[num] || { status: 'available', name: '', phone: '' };
       const isRotating = ROTATING_SEATS.includes(num);
@@ -932,7 +923,9 @@
       const isSelected = selectedTarget && selectedTarget.busId === busId && selectedTarget.seatNum === num;
 
       btn.className = `seat-btn h-11 sm:h-12 w-full flex flex-col items-center justify-center px-1 ${statusClass} ${isSelected ? 'seat-selected' : ''} ${isDimmed ? 'seat-dimmed' : ''}`;
-      btn.title = info.name ? `${appState[busId].name} - مقعد ${num}: ${info.name}` : `${appState[busId].name} - مقعد ${num}`;
+      btn.title = info.name
+        ? `${appState[busId].name} - مقعد ${num}${isRotating ? ' (دوار)' : ''}: ${info.name}`
+        : `${appState[busId].name} - مقعد ${num}${isRotating ? ' (مقعد دوار)' : ''}`;
 
       const firstName = info.name ? info.name.trim().split(' ')[0] : '';
       btn.innerHTML = `
@@ -943,7 +936,6 @@
       return btn;
     }
 
-    // تحديث حقول لوحة التعديل إذا وصلت بيانات جديدة من جهاز آخر أثناء فتح المقعد
     function refreshSelectedEditorValues() {
       if (!selectedTarget) return;
       const { busId, seatNum } = selectedTarget;
@@ -962,7 +954,6 @@
       }
     }
 
-    // اختيار مقعد لفتحه في لوحة التعديل
     function selectSeat(busId, num) {
       selectedTarget = { busId, seatNum: num };
       const info = appState[busId].seats[num] || { status: 'available', name: '', phone: '' };
@@ -973,7 +964,7 @@
       form.classList.remove('hidden');
 
       document.getElementById('formSeatBadge').textContent = num;
-      document.getElementById('formSeatBadge').className = `w-9 h-9 rounded-xl text-white font-bold flex items-center justify-center text-base shadow-sm ${isRotating ? 'bg-slate-600' : 'bg-blue-600'}`;
+      document.getElementById('formSeatBadge').className = `w-9 h-9 rounded-xl text-white font-bold flex items-center justify-center text-base shadow-sm ${isRotating ? 'bg-amber-600' : 'bg-blue-600'}`;
       document.getElementById('formBusBadge').textContent = appState[busId].name;
       document.getElementById('formSeatTypeLabel').textContent = isRotating ? 'مقعد دوار (Rotating Seat)' : 'مقعد قياسي';
 
@@ -1027,7 +1018,6 @@
       renderAllBuses();
     }
 
-    // حفظ تعديلات المقعد
     function saveSeatData(e) {
       e.preventDefault();
       if (!selectedTarget) return;
@@ -1054,7 +1044,6 @@
       showToast(`تم تحديث مقعد ${seatNum} في ${appState[busId].name}`);
     }
 
-    // نقل راكب من باص إلى آخر
     function transferPassenger() {
       if (!selectedTarget) return;
       const { busId, seatNum } = selectedTarget;
@@ -1085,7 +1074,6 @@
       showToast(`تم إفراغ مقعد ${seatNum} في ${appState[busId].name}`);
     }
 
-    // تحديث الإحصائيات الكلية ولكل باص
     function updateStats() {
       let totalReserved = 0;
       let totalVip = 0;
@@ -1115,7 +1103,6 @@
       updateTabLabels();
     }
 
-    // البحث والتصفية
     function handleSearch(val) {
       currentSearch = val;
       renderAllBuses();
@@ -1133,7 +1120,6 @@
       renderAllBuses();
     }
 
-    // كشف الركاب للباصين
     function openManifestModal() {
       const container = document.getElementById('manifestContent');
       container.innerHTML = '';
@@ -1232,11 +1218,10 @@
         return;
       }
 
-      copyToClipboardFallback(lines.join('\n'));
+      copyToClipboardFallback(lines.join('\\n'));
       showToast('تم نسخ كشف الباصين إلى الحافظة');
     }
 
-    // نافذة المزامنة ومشاركة الرابط
     function openSyncModal() {
       document.getElementById('roomIdInput').value = currentRoomId;
       if (isBuiltInEnv) {
@@ -1297,7 +1282,7 @@
         return;
       }
       try {
-        const normalized = raw.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":').replace(/'/g, '"');
+        const normalized = raw.replace(/([{,]\\s*)([a-zA-Z0-9_]+)\\s*:/g, '$1"$2":').replace(/'/g, '"');
         const parsed = JSON.parse(normalized);
         if (!parsed.databaseURL || !parsed.apiKey) {
           showToast('تأكد من وجود apiKey و databaseURL');
@@ -1329,7 +1314,6 @@
       document.body.removeChild(textarea);
     }
 
-    // تصدير واستيراد JSON
     function exportData() {
       const dataStr = JSON.stringify(appState, null, 2);
       const blob = new Blob([dataStr], { type: 'application/json' });
@@ -1367,7 +1351,6 @@
       event.target.value = '';
     }
 
-    // إعادة الضبط
     function resetAllSeats() {
       const modal = document.getElementById('confirmResetModal');
       modal.classList.remove('hidden');
@@ -1389,7 +1372,6 @@
       showToast('تم مسح حجوزات الباصين');
     }
 
-    // إشعار سريع
     function showToast(msg) {
       const toast = document.getElementById('toast');
       toast.textContent = msg;
@@ -1434,3 +1416,9 @@
   </script>
 </body>
 </html>
+"""
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html_code.strip() + "\n")
+
+print("Generated index.html successfully.")
